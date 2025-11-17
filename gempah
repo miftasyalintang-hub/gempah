@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Deteksi Gempa & Cuaca - BMKG</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f3;
+            padding: 20px;
+        }
+        h1 { text-align: center; }
+        .card {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .alert {
+            color: darkred;
+            font-weight: bold;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px 0;
+            width: 100%;
+            border-radius: 5px;
+            border: 1px solid #999;
+        }
+        pre {
+            background: #222;
+            color: #0f0;
+            padding: 10px;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🌦 Aplikasi Deteksi Cuaca & Gempa BMKG</h1>
+
+<!-- GEMPA -->
+<div class="card">
+    <h2>📌 Gempa Terkini</h2>
+    <button onclick="getGempa()">Ambil Data Gempa BMKG</button>
+    <div id="gempa">Menunggu data...</div>
+</div>
+
+<!-- CUACA -->
+<div class="card">
+    <h2>🌤 Prakiraan Cuaca</h2>
+    <label>Kode Lokasi (Contoh: 501190 untuk Jakarta Pusat)</label>
+    <input id="lokasi" placeholder="Masukkan kode lokasi BMKG">
+    <button onclick="getCuaca()">Ambil Prakiraan Cuaca</button>
+    <pre id="cuaca">Belum ada data...</pre>
+</div>
+
+<script>
+/* === GEMPA BMKG === */
+async function getGempa() {
+    const url = "https://data.bmkg.go.id/DataMKG/TEWS/autogempa.json";
+
+    try {
+        const response = await fetch(url);
+        const data = await response.json();
+        const g = data.Infogempa.gempa;
+
+        document.getElementById("gempa").innerHTML = `
+            <p><strong>${g.Tanggal} ${g.Jam}</strong></p>
+            <p><strong>Magnitude:</strong> ${g.Magnitude}</p>
+            <p><strong>Kedalaman:</strong> ${g.Kedalaman}</p>
+            <p><strong>Wilayah:</strong> ${g.Wilayah}</p>
+            <p class="alert">Periksa situs resmi BMKG jika merasakan guncangan.</p>
+        `;
+    } catch (err) {
+        document.getElementById("gempa").innerHTML = "Gagal mengambil data!";
+        console.error(err);
+    }
+}
+
+/* === CUACA BMKG === */
+async function getCuaca() {
+    const kode = document.getElementById("lokasi").value.trim();
+    if (!kode) return alert("Masukkan kode lokasi!");
+
+    const url = https://data.bmkg.go.id/DataMKG/MEWS/DigitalForecast/DigitalForecast-${kode}.xml;
+
+    try {
+        const response = await fetch(url);
+        const text = await response.text();
+
+        // tampilkan mentah XML karena BMKG memakai XML Digital Forecast
+        document.getElementById("cuaca").textContent = text;
+    } catch (err) {
+        document.getElementById("cuaca").textContent = "Gagal mengambil data cuaca!";
+        console.error(err);
+    }
+}
+</script>
+
+</body>
+</html>
